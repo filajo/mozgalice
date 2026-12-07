@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'v16';
+const VERSION = 'v17';
 const CACHE = 'mozgalice-' + VERSION;
 const FILES = [
   './',

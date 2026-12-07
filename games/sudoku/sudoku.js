@@ -246,17 +246,26 @@
     setTimeout(() => { $('gameover').hidden = false; }, 400);
   }
 
+  // Reset deals a brand-new puzzle at the same difficulty. Daily/bonus puzzles are fixed per day (same for everyone),
+  // so a reset there continues as free play on that level; the daily itself can still be started again from the menu.
   async function restartPuzzle() {
     if (!S || S.won) return;
-    const ok = await UI.confirm('Restartati ovu zagonetku? Napredak se gubi.');
+    const dayBound = isDayBound(S);
+    const ok = await UI.confirm(dayBound
+      ? `Započeti novi sudoku (${LEVELS[S.level].label})? Ovaj ${modeLabel(S.mode).toLowerCase()} se prekida i igra se nastavlja kao slobodna igra.`
+      : `Započeti novi sudoku (${LEVELS[S.level].label})? Trenutni napredak se gubi.`);
     if (!ok) return;
-    S.values = S.puzzle.slice(); S.notes = new Array(81).fill(0);
-    S.mistakes = 0; S.hints = 0; S.seconds = 0; S.history = []; S.lost = false;
-    selected = -1; notesMode = false;
+    stopTimer();
+    const g = E.generate(S.level, null);
+    S = {
+      mode: dayBound ? 'free' : S.mode, level: S.level, day: today(),
+      puzzle: g.puzzle, solution: g.solution, values: g.puzzle.slice(),
+      notes: new Array(81).fill(0), mistakes: 0, hints: 0, seconds: 0,
+      history: [], won: false
+    };
     $('gameover').hidden = true;
     saveState();
-    renderBoard();
-    startTimer();
+    resume(S);
   }
 
   function flashCompleted(i) {
